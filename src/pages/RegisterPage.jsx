@@ -16,15 +16,35 @@ export default function RegisterPage() {
   const { loading, error } = useSelector((s) => s.auth)
 
   const onSubmit = async (data) => {
+    if (!import.meta.env.VITE_PROJECT_KEY) {
+      alert('Fichier .env manquant : ajoute VITE_PROJECT_KEY et redémarre npm run dev')
+      return
+    }
     const payload = {
-      ...data,
-      user_status_id: Number(data.user_status_id),
+      pseudo: data.pseudo,
+      email: data.email,
+      password: data.password,
+      avatar: data.avatar || 'avatar.png',
+      lastname: data.lastname,
+      firstname: data.firstname,
+      birthdate: data.birthdate || '2000-01-01',
+      address: (data.address || '').trim() || '1 rue inconnue',
+      postal_code: (data.postal_code || '').trim() || '75000',
+      city: (data.city || '').trim() || 'Paris',
       phone: data.phone || '',
+      user_status_id: Number(data.user_status_id),
     }
     const result = await dispatch(registerUser(payload))
     if (registerUser.fulfilled.match(result)) {
-      alert('Inscription ok ! Vérifie tes mails puis connecte-toi.')
-      navigate('/login')
+      alert('Inscription ok ! Vérifie tes mails.')
+      navigate('/dashboard')
+      return
+    }
+    if (registerUser.rejected.match(result)) {
+      const msg = (result.payload || '').toLowerCase()
+      if (msg.includes('déjà') || msg.includes('deja') || msg.includes('exist') || msg.includes('pris')) {
+        alert('Ce pseudo ou cet email existe déjà. Essaie Connexion avec ton mot de passe.')
+      }
     }
   }
 
@@ -34,6 +54,10 @@ export default function RegisterPage() {
       {error && (
         <Alert variant="danger" dismissible onClose={() => dispatch(clearAuthError())}>
           {error}
+          <div className="small mt-1">
+            Si tu t&apos;es déjà inscrit avant, va sur{' '}
+            <Link to="/login">Connexion</Link>. Sinon change de pseudo / email.
+          </div>
         </Alert>
       )}
       <Form onSubmit={handleSubmit(onSubmit)}>

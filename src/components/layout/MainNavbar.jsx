@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Navbar, Nav, Container, Button } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
 import { logoutUser } from '../../features/auth/authSlice'
+import { isAdmin, isPremium } from '../../utils/userHelpers'
 
 export default function MainNavbar() {
   const { token, user } = useSelector((s) => s.auth)
@@ -13,7 +14,8 @@ export default function MainNavbar() {
     navigate('/')
   }
 
-  const isPremium = user?.is_premium === 1 || user?.is_premium === true || user?.is_premium === '1'
+  const premium = isPremium(user)
+  const admin = isAdmin(user)
 
   return (
     <Navbar bg="dark" variant="dark" expand="lg" className="mb-4">
@@ -38,7 +40,7 @@ export default function MainNavbar() {
                 <Nav.Link as={NavLink} to="/dashboard">
                   Mon compte
                 </Nav.Link>
-                {isPremium && (
+                {premium && (
                   <>
                     <Nav.Link as={NavLink} to="/contacts">
                       Contacts
@@ -47,6 +49,11 @@ export default function MainNavbar() {
                       Messages
                     </Nav.Link>
                   </>
+                )}
+                {admin && (
+                  <Nav.Link as={NavLink} to="/admin">
+                    Admin
+                  </Nav.Link>
                 )}
               </>
             )}

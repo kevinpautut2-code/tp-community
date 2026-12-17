@@ -89,8 +89,16 @@ const authSlice = createSlice({
         state.loading = true
         state.error = null
       })
-      .addCase(registerUser.fulfilled, (state) => {
+      .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false
+        state.error = null
+        const token = action.payload.token || action.payload.data?.token
+        if (token) {
+          state.token = token
+          localStorage.setItem('token', token)
+        }
+        const user = action.payload.user || action.payload.data?.user
+        if (user) state.user = user
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false

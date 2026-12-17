@@ -1,41 +1,50 @@
-import { useEffect, useState } from 'react'
-import { Col, Row, Spinner } from 'react-bootstrap'
-import { apiRequest } from '../services/api'
+import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { Button, Col, Row, Spinner } from 'react-bootstrap'
 import EventCard from '../components/events/EventCard'
+import EventFilters from '../components/events/EventFilters'
+import { fetchEvents } from '../features/events/eventsSlice'
+import { isPremium } from '../utils/userHelpers'
 
-// jour 2 normalement mais je mets la liste déjà
 export default function EventsPage() {
-  const [events, setEvents] = useState([])
-  const [loading, setLoading] = useState(true)
+  const dispatch = useDispatch()
+  const { list, loading } = useSelector((s) => s.events)
+  const { user } = useSelector((s) => s.auth)
+  const premium = isPremium(user)
 
   useEffect(() => {
-    apiRequest('/events/index.php')
-      .then((data) => {
-        setEvents(data.events || data.data || [])
-      })
-      .catch(() => setEvents([]))
-      .finally(() => setLoading(false))
-  }, [])
+    dispatch(fetchEvents({ date_filter: 'upcoming' }))
+  }, [dispatch])
 
-  if (loading) return <Spinner animation="border" />
+  const applyFilters = (filters) => {
+    dispatch(fetchEvents(filters))
+  }
 
   return (
     <div>
-      <h2>Événements</h2>
-      {events.length === 0 ? (
-        <p>Aucun événement pour le moment.</p>
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h2 className="mb-0">Événements</h2>
+        {premium && (
+          <Button as={Link} to="/events/create" variant="success" size="sm">
+            + Proposer un event
+          </Button>
+        )}
+      </div>
+      <EventFilters onFilter={applyFilters} />
+      {loading ? (
+        <Spinner animation="border" />
+      ) : list.length === 0 ? (
+        <p>Aucun événement trouvé.</p>
       ) : (
         <Row className="g-3">
-          {events.map((ev) => (
-            <Col key={ev.id} md={6} lg={4}>
+          {list.map((ev) => (
+            <Col key={ev.id} sm={6} lg={4}>
               <EventCard event={ev} />
             </Col>
           ))}
         </Row>
       )}
-      <p className="mt-3 text-muted small">
-        Création d&apos;events premium → à faire plus tard sur /dashboard
-      </p>
     </div>
   )
 }

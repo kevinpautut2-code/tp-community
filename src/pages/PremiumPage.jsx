@@ -4,6 +4,7 @@ import { Alert, Button, Form } from 'react-bootstrap'
 import { apiRequest } from '../services/api'
 import { fetchMe } from '../features/auth/authSlice'
 import { useState } from 'react'
+import { isPremium } from '../utils/userHelpers'
 
 export default function PremiumPage() {
   const { register, handleSubmit } = useForm({
@@ -28,17 +29,14 @@ export default function PremiumPage() {
           amount: Number(data.amount),
         }),
       })
-      setMsg('Paiement enregistré ! (stripe simulé)')
+      setMsg('Paiement premium enregistré.')
       dispatch(fetchMe())
     } catch (e) {
       setErr(e.message)
     }
   }
 
-  const premium =
-    user?.is_premium === 1 || user?.is_premium === true || user?.is_premium === '1'
-
-  if (premium) {
+  if (isPremium(user)) {
     return <Alert variant="success">Tu es déjà membre premium.</Alert>
   }
 
@@ -52,7 +50,7 @@ export default function PremiumPage() {
         <Form.Group className="mb-3">
           <Form.Label>Moyen de paiement</Form.Label>
           <Form.Select {...register('payment_method')}>
-            <option value="stripe">Stripe (simulation)</option>
+            <option value="stripe">Stripe</option>
             <option value="cheque">Chèque</option>
           </Form.Select>
         </Form.Group>
